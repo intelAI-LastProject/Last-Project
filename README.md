@@ -19,11 +19,11 @@
 
 ![센서에서 경고까지의 흐름도: 카메라와 ToF 센서 → AI 노트북의 YOLO·추적·TTC → 모듈 파이의 위험 판단 → 레이저·막대·부저 → 서버와 웹](docs/uml/04-system-flow.png)
 
-| 실시간 웹 `/live` (연습 모드 화면) | 관제 웹 `/` (연습 모드 화면) |
+| 실시간 웹 `/live` (자율주행 버스 운행 중) | 관제 웹 `/` (12/17 하루 기록) |
 |---|---|
-| ![실시간 웹 화면: 뒷문 카메라 영상에 빨간 테두리와 '오토바이 접근 · 하차 멈춤' 문구](docs/screenshots/live-web-danger.png) | ![관제 웹 화면: 빨강 경고 건수, 카메라와 ToF가 잡은 횟수, 시간대별 그래프, 경고 기록 표](docs/screenshots/control-app.png) |
+| ![실시간 웹 화면: 로봇차 앞 카메라 영상에 차선과 정류장(BUS) 인식 상자, 오른쪽에 뒷문 상태·자율주행 출발/멈춤 버튼·장치 상태(모두 정상)](docs/screenshots/live-web.webp) | ![관제 웹 화면: 오늘 빨강 경고 70건, 평균 충돌 예상 3.0초, ToF만 잡은 경고 23건, 시간대별 그래프, 위험 정류장 순위, 물체 종류](docs/screenshots/control-web.png) |
 
-> 두 화면은 장치 없이 가짜 신호로 돌리는 **연습 모드**에서 찍은 것이라, 숫자는 실제 측정값이 아닙니다.
+> 두 화면은 실제 시연 장비(버스 모형 + 모듈 파이 + AI 노트북 + 관제 서버)를 연결해 돌리며 찍은 화면입니다. 관제 웹 숫자는 12/17 리허설·시험 중 실제로 쌓인 기록입니다.
 
 더 많은 그림: [상태 머신](docs/uml/05-state-machine.png) · [빨강 경고 순서도](docs/uml/06-red-sequence.png) · [메시지 구조](docs/uml/01-messages.png) · [모듈 파이 클래스](docs/uml/02-module-pi-classes.png) · [AI 노트북 클래스](docs/uml/03-ai-laptop-classes.png) · [작업 과정](docs/uml/07-work-process.png)
 
