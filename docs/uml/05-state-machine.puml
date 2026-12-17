@@ -1,0 +1,21 @@
+@startuml 05-state-machine
+' 모듈 파이 상태 머신 (module_pi/core/state_machine.py)
+' 문을 닫는 상태나 명령은 없습니다 (안전 원칙 2).
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Malgun Gothic"
+title 정류장 하나에서 상태가 바뀌는 순서
+
+[*] --> DRIVING
+state "운행 중\nDRIVING" as DRIVING : 감시 안 함, 출력 꺼짐
+state "하차 중\nALIGHTING" as ALIGHTING #C9F2D9 : 바닥 초록
+state "하차 일시정지\nPAUSED" as PAUSED #FFC9C9 : 빨강 경고
+state "고장\nFAULT" as FAULT #FFE3B3 : 바닥 끔, "모듈 점검 필요"
+
+DRIVING --> ALIGHTING : 정차 1.5초\n또는 START 버튼
+ALIGHTING --> DRIVING : 출발 0.5초\n또는 END 버튼
+ALIGHTING --> PAUSED : 카메라 OR ToF 빨강
+PAUSED --> ALIGHTING : 1초 동안 감지 없음
+ALIGHTING --> FAULT : 노트북 0.5초 끊김\n센서 고장
+FAULT --> ALIGHTING : 다시 연결
+@enduml

@@ -1,0 +1,47 @@
+@startuml 04-system-flow
+' 시스템 동작 흐름 (활동 다이어그램, 장치별 칸)
+' 1번 길: 카메라 → AI 노트북 → 파이 / 2번 길: ToF → 파이 바로 (AI를 거치지 않음)
+skinparam shadowing false
+skinparam defaultFontName "Malgun Gothic"
+title 센서에서 경고까지 (시스템 동작 흐름)
+
+|모듈 판 센서|
+start
+fork
+  :카메라가 뒤를 찍음
+  1280×720 · 30fps;
+  |AI 노트북|
+  :YOLO + OpenVINO(NPU)로
+  오토바이 찾기;
+  :ByteTrack으로 같은 물체 추적;
+  :TTC 계산
+  (위험 구역 안 · 5초 안 · 6장 연속?);
+  :bus/1/risk 보내기 (MQTT);
+fork again
+  |모듈 판 센서|
+  :ToF가 바로 옆 거리 읽기
+  (31cm 안에서 다가오나?);
+end fork
+|모듈 파이|
+if (노트북 소식이 0.5초 넘게 없음\n또는 센서 고장?) then (예)
+  #FFE3B3:고장 (FAULT);
+  :바닥 끔 · "모듈 점검 필요"
+  (초록은 절대 안 켬);
+elseif (카메라 빨강 OR ToF 빨강?) then (예)
+  #FFC9C9:빨강 (PAUSED)
+  마지막 감지 뒤 1초 유지;
+  |출력 장치|
+  :X자 레이저 · 막대 빨강 · 부저
+  0.25초 박자로 깜빡;
+else (아니오)
+  |모듈 파이|
+  #C9F2D9:초록 (ALIGHTING);
+  |출력 장치|
+  :바닥 막대 초록;
+endif
+|서버 · 웹|
+:bus/1/alert 받기;
+:기사 화면 /driver 테두리
+관제 웹 기록;
+stop
+@enduml

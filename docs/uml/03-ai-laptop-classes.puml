@@ -1,0 +1,76 @@
+@startuml 03-ai-laptop-classes
+' AI 노트북 클래스 구조 (ai_laptop/)
+' 영상 받기(FrameSource) → 위험 계산(RiskEstimator) → 보내기(RiskPublisher)
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Malgun Gothic"
+title AI 노트북 클래스 구조 (ai_laptop/)
+
+class AiService {
+  source : FrameSource
+  estimator : RiskEstimator
+  publisher : RiskPublisher
+  camera_check : CameraCheck
+  run()
+}
+
+class CameraCheck {
+  update(image, t) : bool
+}
+note bottom of CameraCheck : 렌즈 가림 감지 (#132)\n가림 1초 → risk 안 보냄\n→ 파이 0.5초 Watchdog이 고장 처리
+
+interface FrameSource {
+  read() : Frame
+  close()
+}
+class MjpegSource
+note bottom of MjpegSource : 모듈 파이 카메라 영상\n(Wi-Fi, 1280×720)
+class CameraSource
+class VideoFileSource
+
+class RiskEstimator {
+  zone : DangerZone
+  door_zone : DangerZone
+  process(image, t) : RiskOutput
+}
+interface ObjectDetector {
+  track(frame)
+  reset_tracker()
+}
+class Detector {
+  detect(frame)
+  track(frame)
+}
+note bottom of Detector : YOLO + OpenVINO\nNPU · ByteTrack 추적
+class TTCEstimator {
+  update(track_id, t, height) : TTCResult
+}
+note bottom of TTCEstimator : TTC = 상자 높이 / 커지는 속도\n빨강: 5초 안, 6장 연속
+class DangerZone
+note bottom of DangerZone : zone = 위험 구역 (ROI)\ndoor_zone = 문 옆 구역 (#41)\n3장 연속 보이면 멈춰 있어도 빨강
+
+interface RiskPublisher {
+  start()
+  publish(risk)
+  close()
+}
+class MqttRiskPublisher
+note bottom of MqttRiskPublisher : bus/1/risk 발행
+class MemoryPublisher
+
+AiService o-- FrameSource
+AiService o-- RiskEstimator
+AiService o-- RiskPublisher
+AiService o-- CameraCheck
+RiskEstimator o-- ObjectDetector
+RiskEstimator *-- TTCEstimator
+RiskEstimator *-- "2" DangerZone
+
+FrameSource <|.. MjpegSource
+FrameSource <|.. CameraSource
+FrameSource <|.. VideoFileSource
+ObjectDetector <|.. Detector
+RiskPublisher <|.. MqttRiskPublisher
+RiskPublisher <|.. MemoryPublisher
+@enduml

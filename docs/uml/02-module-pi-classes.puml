@@ -1,0 +1,98 @@
+@startuml 02-module-pi-classes
+' 모듈 파이 클래스 구조 (module_pi/)
+' interface = "이 메서드만 있으면 된다"는 약속 (core/interfaces.py의 Protocol)
+' 진짜 부품(hw/)과 가짜 부품(fakes/)이 같은 약속을 지켜서, 부품 없이도 테스트할 수 있어요.
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Malgun Gothic"
+skinparam packageStyle rectangle
+title 모듈 파이 클래스 구조 (module_pi/)
+
+class ModuleApp {
+  config
+  judge : RiskJudge
+  sm : StateMachine
+  car_battery : CarBattery
+  step()
+}
+
+package "core (판단)" {
+  class RiskJudge {
+    watchdog : Watchdog
+    on_risk(risk)
+    on_tof(distance_cm)
+    evaluate() : Verdict
+  }
+  class Watchdog {
+    feed()
+    alive() : bool
+  }
+  class StateMachine {
+    request(START/END)
+    update()
+    follow(verdict)
+  }
+  class OutputDriver {
+    set_plan(plan)
+    tick()
+    all_off()
+  }
+  class CarMotion {
+    on_car(msg)
+    is_stopped()
+    is_stop_confirmed()
+  }
+  class CarBattery
+
+  interface DistanceSensor {
+    read_cm()
+  }
+  interface Switch {
+    set(on)
+  }
+  interface FloorLight {
+    show(floor)
+  }
+  interface MotionInput {
+    is_stopped()
+    is_stop_confirmed()
+  }
+}
+
+package "hw (진짜 부품)" {
+  class ToFSensor
+  class Laser
+  class Buzzer
+  class Indicator
+  class "FloorLight" as HwFloor
+}
+
+package "fakes (가짜 부품, 테스트용)" {
+  class FakeToF
+  class FakeSwitch
+  class FakeFloorLight
+  class FakeMotion
+}
+
+ModuleApp *-- RiskJudge
+ModuleApp *-- StateMachine
+ModuleApp *-- CarBattery
+ModuleApp o-- OutputDriver
+ModuleApp o-- DistanceSensor : tof
+ModuleApp o-- MotionInput : motion
+RiskJudge *-- Watchdog : 0.5초 감시
+OutputDriver o-- FloorLight : 바닥 막대
+OutputDriver o-- "4" Switch : X레이저·정지선\n부저·표시등
+
+DistanceSensor <|.. ToFSensor
+DistanceSensor <|.. FakeToF
+Switch <|.. Laser
+Switch <|.. Buzzer
+Switch <|.. Indicator
+Switch <|.. FakeSwitch
+FloorLight <|.. HwFloor
+FloorLight <|.. FakeFloorLight
+MotionInput <|.. CarMotion
+MotionInput <|.. FakeMotion
+@enduml

@@ -1,0 +1,89 @@
+@startuml 01-messages
+' MQTT 메시지 클래스 (common/messages.py)
+' 모든 메시지는 Message를 물려받아 seq(순번)·ts(보낸 시각)를 가집니다.
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Malgun Gothic"
+title MQTT 메시지 (common/messages.py)
+
+class Message {
+  TOPIC
+  seq : int
+  ts : float
+}
+
+class Risk {
+  level : Level
+  reason : RiskReason
+  ttc : float?
+  cls : ObjectClass?
+  track_id : int?
+}
+note bottom of Risk : bus/1/risk\nAI 노트북 → 모듈 파이\n매 프레임 (5Hz 이상)
+
+class Alert {
+  state : PiState
+  floor : Floor
+  laser : bool
+  buzzer : bool
+  source : Source?
+}
+note bottom of Alert : bus/1/alert\n모듈 파이만 발행
+
+class Event {
+  level : Level
+  source : Source
+  stop : int?
+  ttc : float?
+  cls : ObjectClass?
+  time : str
+}
+note bottom of Event : bus/1/event\n빨강 시작 때 1번 (QoS 1)
+
+class Health {
+  camera : DeviceStatus
+  tof : DeviceStatus
+  ai : DeviceStatus
+}
+note bottom of Health : bus/1/health\n1초마다
+
+class Curb {
+  distance_cm : float?
+  far : bool
+}
+note bottom of Curb : bus/1/curb
+
+class Car {
+  battery_mv : int
+  speed_mps : float?
+}
+note bottom of Car : bus/1/car\n로봇차 → 모듈 파이
+
+Message <|-- Risk
+Message <|-- Alert
+Message <|-- Event
+Message <|-- Health
+Message <|-- Curb
+Message <|-- Car
+
+enum Level {
+  GREEN
+  RED
+}
+enum PiState {
+  DRIVING
+  ALIGHTING
+  PAUSED
+  FAULT
+}
+enum Source {
+  camera
+  tof
+  both
+}
+
+Risk ..> Level
+Alert ..> PiState
+Alert ..> Source
+@enduml
